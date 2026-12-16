@@ -1,0 +1,1658 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f0d0b" />
+  <title>HB Restaurant | Luxury Digital Dining &amp; QR Menu</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Playfair Display, Inter & Noto Nastaliq Urdu -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Nastaliq+Urdu:wght@400;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
+
+  <!-- QRCode.js for offline/instant QR generation -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#0f0d0b',
+            charcoal: '#171411',
+            surface: '#1f1b17',
+            gold: {
+              DEFAULT: '#d4af37',
+              light: '#f3d58d',
+              dark: '#9e7d1c'
+            },
+            ivory: '#faf6f0'
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            urdu: ['"Noto Nastaliq Urdu"', 'serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #0f0d0b;
+      color: #faf6f0;
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+    .gold-gradient-text {
+      background: linear-gradient(135deg, #f3d58d 0%, #d4af37 55%, #b68d21 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .gold-btn {
+      background: linear-gradient(135deg, #f3d58d 0%, #d4af37 60%, #b58d22 100%);
+      color: #14100b;
+      transition: all 0.25s ease;
+    }
+    .gold-btn:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+      box-shadow: 0 10px 25px -5px rgba(212, 175, 55, 0.35);
+    }
+    .glass-card {
+      background: rgba(29, 25, 20, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(212, 175, 55, 0.18);
+    }
+    .glass-card:hover {
+      border-color: rgba(212, 175, 55, 0.48);
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade {
+      animation: fadeIn 0.35s ease forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-gold selection:text-obsidian">
+
+  <!-- Toast Notification Banner -->
+  <div id="toastContainer" class="fixed top-20 right-4 z-[90] flex flex-col gap-2 pointer-events-none max-w-xs w-full"></div>
+
+  <!-- Sticky Luxury Header -->
+  <header class="sticky top-0 z-40 bg-obsidian/90 backdrop-blur-xl border-b border-gold/20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
+      <!-- Brand Identity -->
+      <a href="#top" class="flex items-center gap-3 group min-w-0">
+        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-gold-light via-gold to-gold-dark flex items-center justify-center text-obsidian font-serif font-extrabold text-xl shadow-lg shadow-gold/20 shrink-0">
+          HB
+        </div>
+        <div class="truncate">
+          <div id="headerBrandName" class="font-serif font-bold text-lg sm:text-xl tracking-wide text-ivory truncate">
+            HB Restaurant
+          </div>
+          <div class="text-[11px] text-gold-light/80 tracking-widest uppercase flex items-center gap-2">
+            <span>Fine Dining &amp; QR Menu</span>
+            <span class="font-urdu text-xs text-gold hidden sm:inline">ایچ بی ریسٹورنٹ</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- Right Controls: Language, Table Badge, Cart, Admin -->
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <!-- Language Toggle -->
+        <button onclick="toggleLanguage()" id="langToggleBtn" class="px-2.5 py-2 rounded-xl border border-gold/25 bg-surface/80 text-xs font-semibold text-gold-light hover:border-gold transition" title="Switch English / اردو">
+          اردو / EN
+        </button>
+
+        <!-- Active Table Selector Pill -->
+        <button onclick="openTableModal()" class="hidden md:flex items-center gap-1.5 px-3 py-2 rounded-xl border border-gold/30 bg-surface text-xs font-medium text-ivory hover:border-gold transition">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span id="headerTableText">Table: Select</span>
+        </button>
+
+        <!-- Cart Button -->
+        <button onclick="openCartModal()" class="gold-btn px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 shadow-lg">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+          </svg>
+          <span data-i18n="orderBill">Bill / Order</span>
+          <span id="headerCartCount" class="bg-obsidian text-gold-light text-xs font-extrabold px-2 py-0.5 rounded-full">0</span>
+        </button>
+
+        <!-- Owner / Admin Panel Button -->
+        <button onclick="openAdminModal()" class="p-2.5 rounded-xl border border-gold/20 bg-surface/70 text-gold-light hover:border-gold hover:bg-surface transition" title="Owner / Admin Settings">
+          <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="top" class="flex-1">
+    <!-- Luxury Hero Banner -->
+    <section class="relative overflow-hidden border-b border-gold/20">
+      <div id="heroBg" class="absolute inset-0 bg-cover bg-center scale-105 transition-all duration-700" style="background-image: url('https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&w=1800&q=85');"></div>
+      <div class="absolute inset-0 bg-gradient-to-r from-obsidian via-obsidian/90 to-obsidian/55"></div>
+      <div class="absolute inset-0 bg-gradient-to-t from-obsidian via-transparent to-obsidian/40"></div>
+
+      <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-20 lg:py-24">
+        <div class="max-w-2xl">
+          <!-- Table Status & Transparent Pricing Pill -->
+          <div class="flex flex-wrap items-center gap-2.5 mb-5">
+            <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gold/15 border border-gold/40 text-gold-light text-xs font-semibold tracking-wider uppercase">
+              ✦ <span data-i18n="heroEyebrow">Royal Hospitality &amp; Transparent Pricing</span>
+            </span>
+            <button onclick="openTableModal()" id="heroTableBadge" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface/90 border border-gold/30 text-ivory text-xs font-semibold hover:border-gold transition">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              <span id="heroTableLabel">Tap to Set Table #</span>
+            </button>
+          </div>
+
+          <h1 id="heroBrandTitle" class="font-serif text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.1] text-ivory">
+            HB Restaurant
+          </h1>
+          <p class="font-urdu text-xl sm:text-2xl text-gold-light mt-2 mb-3">
+            ایچ بی ریسٹورنٹ — شاہی ذائقہ اور معیار
+          </p>
+          <p id="heroTagline" class="text-ivory/80 text-sm sm:text-base lg:text-lg leading-relaxed max-w-xl mb-7">
+            Explore our complete royal menu with clear, upfront prices before you order. Select your favorite dishes, review your exact bill total, and order seamlessly from your table.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3.5">
+            <a href="#menuSection" class="gold-btn px-6 py-3.5 rounded-2xl font-bold text-sm sm:text-base inline-flex items-center gap-2 shadow-xl">
+              <span data-i18n="exploreMenu">Explore Full Menu &amp; Prices</span>
+              <span>↓</span>
+            </a>
+            <button onclick="openCartModal()" class="px-5 py-3.5 rounded-2xl border border-gold/35 bg-surface/80 hover:bg-surface text-ivory font-semibold text-sm sm:text-base inline-flex items-center gap-2 transition">
+              <span data-i18n="checkBillBtn">Check Your Bill</span>
+              <span id="heroBillPreview" class="text-gold-light font-bold">Rs. 0</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Transparent Pricing Assurance Strip -->
+    <section class="bg-charcoal border-b border-gold/15">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs sm:text-sm">
+        <div class="flex items-center gap-3 text-ivory/85">
+          <span class="w-8 h-8 rounded-lg bg-gold/15 border border-gold/30 flex items-center justify-center text-gold-light shrink-0">💎</span>
+          <div>
+            <strong class="text-ivory block" data-i18n="strip1Title">100% Upfront Menu Prices</strong>
+            <span class="text-ivory/60 text-xs" data-i18n="strip1Sub">See every item's price clearly before ordering</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-3 text-ivory/85">
+          <span class="w-8 h-8 rounded-lg bg-gold/15 border border-gold/30 flex items-center justify-center text-gold-light shrink-0">🧾</span>
+          <div>
+            <strong class="text-ivory block" data-i18n="strip2Title">Instant Live Bill Calculator</strong>
+            <span class="text-ivory/60 text-xs" data-i18n="strip2Sub">Automatic itemized receipt with zero hidden charges</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-3 text-ivory/85">
+          <span class="w-8 h-8 rounded-lg bg-gold/15 border border-gold/30 flex items-center justify-center text-gold-light shrink-0">📲</span>
+          <div>
+            <strong class="text-ivory block" data-i18n="strip3Title">Direct Table QR Ordering</strong>
+            <span class="text-ivory/60 text-xs" data-i18n="strip3Sub">Order straight from your mobile in seconds</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Menu Section -->
+    <section id="menuSection" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+      <!-- Section Header & Search -->
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-7">
+        <div>
+          <span class="text-gold text-xs font-bold uppercase tracking-[0.2em]" data-i18n="curatedMenu">Curated Culinary Selection</span>
+          <h2 class="font-serif text-3xl sm:text-4xl font-bold text-ivory mt-1" data-i18n="ourMenuHeading">Our Royal Menu</h2>
+        </div>
+
+        <!-- Search Input -->
+        <div class="relative w-full md:w-80 lg:w-96">
+          <input
+            type="text"
+            id="searchInput"
+            oninput="renderMenu()"
+            placeholder="Search Biryani, Karahi, BBQ, Tea..."
+            class="w-full pl-11 pr-4 py-3 rounded-2xl bg-surface border border-gold/25 text-ivory placeholder-ivory/40 focus:outline-none focus:border-gold text-sm transition"
+          />
+          <svg class="w-5 h-5 text-gold/70 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- Category Filter Pills -->
+      <div id="categoryBar" class="flex items-center gap-2.5 overflow-x-auto no-scrollbar pb-4 mb-6"></div>
+
+      <!-- Active Filter & Count -->
+      <div class="flex items-center justify-between text-xs text-ivory/60 mb-5">
+        <span id="menuResultCount">Showing all items</span>
+        <span class="text-gold-light/90" data-i18n="tapToAddHint">Tap "+ Add" to calculate your live bill</span>
+      </div>
+
+      <!-- Menu Cards Grid -->
+      <div id="menuGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 sm:gap-6"></div>
+    </section>
+
+    <!-- Restaurant Info & Footer Banner -->
+    <section class="border-t border-gold/20 bg-charcoal/90 mt-10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div>
+          <div class="flex items-center gap-3 mb-3">
+            <div class="w-9 h-9 rounded-lg bg-gold text-obsidian font-serif font-extrabold flex items-center justify-center">HB</div>
+            <h3 id="footerBrandName" class="font-serif text-xl font-bold text-ivory">HB Restaurant</h3>
+          </div>
+          <p class="text-ivory/65 text-sm leading-relaxed" id="footerBio">
+            Serving authentic royal cuisine, aromatic rice specialties, sizzling BBQ, and refreshing beverages with complete price transparency.
+          </p>
+        </div>
+
+        <div>
+          <h4 class="text-gold-light font-semibold text-sm uppercase tracking-wider mb-3" data-i18n="visitAndHours">Location &amp; Hours</h4>
+          <p class="text-ivory/80 text-sm mb-2">📍 <span id="footerAddress">Main Boulevard, Food Street, City Center</span></p>
+          <p class="text-ivory/80 text-sm">🕒 <span id="footerHours">Daily: 12:00 PM – 12:00 AM</span></p>
+        </div>
+
+        <div>
+          <h4 class="text-gold-light font-semibold text-sm uppercase tracking-wider mb-3" data-i18n="quickActions">Quick Management</h4>
+          <p class="text-ivory/75 text-sm mb-3">📞 <span id="footerPhone">+92 300 0000000</span></p>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="openAdminModal()" class="px-4 py-2 rounded-xl border border-gold/30 bg-surface text-xs font-semibold text-gold-light hover:border-gold transition">
+              ⚙️ Owner Dashboard (Add Items / QR)
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="border-t border-gold/10 py-4 px-4 text-center text-xs text-ivory/50">
+        © <span id="currentYear"></span> <span id="copyrightBrand">HB Restaurant</span> • Luxury Digital QR Menu System
+      </div>
+    </section>
+  </main>
+
+  <!-- Floating Bottom Bill Bar (Visible when items are in cart) -->
+  <div id="floatingBillBar" class="fixed bottom-4 inset-x-4 sm:inset-x-auto sm:right-6 sm:w-96 z-30 hidden animate-fade">
+    <button onclick="openCartModal()" class="w-full gold-btn rounded-2xl p-3.5 sm:p-4 shadow-2xl shadow-black/80 flex items-center justify-between border border-white/20">
+      <div class="flex items-center gap-3">
+        <span id="floatCount" class="w-8 h-8 rounded-xl bg-obsidian text-gold-light font-extrabold text-sm flex items-center justify-center">0</span>
+        <div class="text-left">
+          <div class="text-xs font-bold uppercase tracking-wider opacity-80" data-i18n="reviewOrderBill">Review Order &amp; Bill</div>
+          <div class="text-sm font-extrabold" id="floatTotal">Rs. 0</div>
+        </div>
+      </div>
+      <span class="font-bold text-sm flex items-center gap-1">
+        <span data-i18n="viewBill">View Bill</span> →
+      </span>
+    </button>
+  </div>
+
+  <!-- ==================== TABLE SELECTION MODAL ==================== -->
+  <div id="tableModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="glass-card rounded-3xl max-w-md w-full p-6 border border-gold/30 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-serif text-2xl font-bold text-ivory">Select Your Table</h3>
+        <button onclick="closeModal('tableModal')" class="w-9 h-9 rounded-full bg-surface text-ivory/70 hover:text-ivory flex items-center justify-center text-xl">×</button>
+      </div>
+      <p class="text-ivory/70 text-sm mb-4">Choose your table number or order type so our staff knows where to serve you.</p>
+      <div class="grid grid-cols-4 gap-2.5 mb-4" id="quickTableButtons"></div>
+      <div class="flex gap-2">
+        <input type="text" id="customTableInput" placeholder="Or type Table # / Takeaway" class="flex-1 px-3.5 py-2.5 rounded-xl bg-obsidian border border-gold/25 text-ivory text-sm focus:outline-none focus:border-gold" />
+        <button onclick="saveCustomTable()" class="gold-btn px-4 py-2.5 rounded-xl font-bold text-sm">Set</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TRANSPARENT ORDER & BILL MODAL ==================== -->
+  <div id="cartModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-5">
+    <div class="bg-charcoal border border-gold/30 rounded-3xl max-w-2xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+      <!-- Modal Header -->
+      <div class="px-5 sm:px-6 py-4 border-b border-gold/20 flex items-center justify-between bg-obsidian/60">
+        <div>
+          <h3 class="font-serif text-xl sm:text-2xl font-bold text-ivory" data-i18n="yourOrderBillTitle">Your Order &amp; Price Breakdown</h3>
+          <p class="text-xs text-gold-light" data-i18n="verifyPricesNote">Verify every item's price &amp; total before placing your order</p>
+        </div>
+        <button onclick="closeModal('cartModal')" class="w-9 h-9 rounded-full bg-surface text-ivory/70 hover:text-ivory flex items-center justify-center text-xl">×</button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-5 sm:p-6 overflow-y-auto space-y-5 flex-1">
+        <!-- Itemized List -->
+        <div id="cartItemsList" class="space-y-3"></div>
+
+        <!-- Price Summary Card -->
+        <div id="billSummaryBox" class="rounded-2xl bg-obsidian/90 border border-gold/25 p-4 space-y-2 text-sm hidden">
+          <div class="flex justify-between text-ivory/75">
+            <span data-i18n="subtotalLabel">Items Subtotal</span>
+            <span id="billSubtotal" class="font-semibold text-ivory">Rs. 0</span>
+          </div>
+          <div id="taxRow" class="flex justify-between text-ivory/75">
+            <span>Service / Tax (<span id="billTaxPercent">0</span>%)</span>
+            <span id="billTaxAmount" class="font-semibold text-ivory">Rs. 0</span>
+          </div>
+          <div class="border-t border-gold/20 pt-2.5 flex justify-between items-center text-base sm:text-lg font-extrabold">
+            <span class="text-gold-light" data-i18n="grandTotalLabel">Grand Total Payable</span>
+            <span id="billGrandTotal" class="text-gold-light text-xl">Rs. 0</span>
+          </div>
+        </div>
+
+        <!-- Customer Details Form -->
+        <div id="customerOrderForm" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 hidden">
+          <div>
+            <label class="block text-xs font-semibold text-gold-light mb-1">Your Name *</label>
+            <input type="text" id="custNameInput" placeholder="e.g. Ali Khan" class="w-full px-3.5 py-2.5 rounded-xl bg-surface border border-gold/25 text-ivory text-sm focus:outline-none focus:border-gold" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gold-light mb-1">Table Number / Type *</label>
+            <input type="text" id="custTableInput" placeholder="e.g. Table 4 or Takeaway" class="w-full px-3.5 py-2.5 rounded-xl bg-surface border border-gold/25 text-ivory text-sm focus:outline-none focus:border-gold" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-gold-light mb-1">Special Cooking Instructions (Optional)</label>
+            <textarea id="custNoteInput" rows="2" placeholder="e.g. Less spicy, extra raita, serve hot..." class="w-full px-3.5 py-2.5 rounded-xl bg-surface border border-gold/25 text-ivory text-sm focus:outline-none focus:border-gold"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Footer Actions -->
+      <div id="cartModalFooter" class="px-5 sm:px-6 py-4 border-t border-gold/20 bg-obsidian/80 flex flex-wrap items-center justify-between gap-2.5 hidden">
+        <button onclick="clearCart()" class="px-4 py-2.5 rounded-xl border border-red-500/30 text-red-300 hover:bg-red-500/10 text-xs font-semibold transition">
+          Clear All
+        </button>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button onclick="showDigitalReceipt()" class="px-4 py-2.5 rounded-xl border border-gold/35 bg-surface text-ivory hover:border-gold text-xs sm:text-sm font-semibold transition">
+            🧾 Digital Slip
+          </button>
+          <button onclick="submitOrderWhatsApp()" class="gold-btn px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 shadow-lg">
+            <span>Confirm &amp; Order via WhatsApp</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== DIGITAL BILL RECEIPT PREVIEW MODAL ==================== -->
+  <div id="receiptModal" class="fixed inset-0 z-[60] bg-black/85 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-ivory text-obsidian rounded-2xl max-w-md w-full p-6 shadow-2xl border-2 border-gold">
+      <div class="text-center border-b border-dashed border-stone-400 pb-4 mb-4">
+        <div class="font-serif font-extrabold text-2xl tracking-wide" id="slipBrand">HB Restaurant</div>
+        <div class="text-xs text-stone-600 mt-0.5" id="slipAddress">Main Boulevard, City Center</div>
+        <div class="mt-2 inline-block px-3 py-0.5 rounded-full bg-stone-900 text-amber-300 text-xs font-bold" id="slipTableBadge">Table: Walk-in</div>
+      </div>
+
+      <div class="text-xs text-stone-600 flex justify-between mb-3">
+        <span id="slipCustomer">Guest: Walk-in</span>
+        <span id="slipDate"></span>
+      </div>
+
+      <div id="slipItems" class="space-y-2 text-sm border-b border-dashed border-stone-400 pb-3 mb-3 max-h-60 overflow-y-auto"></div>
+
+      <div class="space-y-1 text-sm">
+        <div class="flex justify-between text-stone-700">
+          <span>Subtotal</span>
+          <span id="slipSub">Rs. 0</span>
+        </div>
+        <div class="flex justify-between text-stone-700" id="slipTaxLine">
+          <span>Tax / Service</span>
+          <span id="slipTax">Rs. 0</span>
+        </div>
+        <div class="flex justify-between font-extrabold text-lg pt-2 border-t border-stone-300">
+          <span>TOTAL BILL</span>
+          <span id="slipTotal">Rs. 0</span>
+        </div>
+      </div>
+
+      <p class="text-[11px] text-center text-stone-500 mt-4">Show this digital price slip to your waiter or send via WhatsApp to confirm.</p>
+
+      <div class="mt-5 flex gap-2">
+        <button onclick="closeModal('receiptModal')" class="flex-1 py-2.5 rounded-xl bg-stone-200 hover:bg-stone-300 font-bold text-xs text-stone-800">Close</button>
+        <button onclick="submitOrderWhatsApp()" class="flex-1 py-2.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-amber-300 font-bold text-xs">Send on WhatsApp</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== OWNER / ADMIN DASHBOARD MODAL ==================== -->
+  <div id="adminModal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md hidden items-center justify-center p-3 sm:p-5">
+    <div class="bg-charcoal border border-gold/35 rounded-3xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+      <!-- Admin Header -->
+      <div class="px-5 sm:px-6 py-4 border-b border-gold/20 bg-obsidian flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-lg bg-gold text-obsidian font-bold flex items-center justify-center">👑</span>
+          <div>
+            <h3 class="font-serif text-lg sm:text-xl font-bold text-ivory">Owner Control Studio</h3>
+            <p class="text-[11px] text-gold-light">Customize Menu, Prices, Photos, QR Codes &amp; Export Website</p>
+          </div>
+        </div>
+        <button onclick="closeModal('adminModal')" class="w-9 h-9 rounded-full bg-surface text-ivory/70 hover:text-ivory flex items-center justify-center text-xl">×</button>
+      </div>
+
+      <!-- PIN Lock Screen -->
+      <div id="adminPinScreen" class="p-8 text-center max-w-sm mx-auto my-auto">
+        <div class="w-14 h-14 rounded-2xl bg-gold/15 border border-gold/40 text-gold-light flex items-center justify-center text-2xl mx-auto mb-4">🔐</div>
+        <h4 class="font-serif text-2xl font-bold text-ivory mb-1">Owner Verification</h4>
+        <p class="text-xs text-ivory/65 mb-5">Enter your Admin PIN to add/edit menu items, prices, branding &amp; QR codes. (Default PIN: <strong class="text-gold-light">1234</strong>)</p>
+        <input type="password" id="adminPinInput" maxlength="10" placeholder="Enter PIN (1234)" onkeydown="if(event.key==='Enter')verifyAdminPin()" class="w-full text-center tracking-[0.3em] text-lg px-4 py-3 rounded-xl bg-obsidian border border-gold/30 text-ivory mb-3 focus:outline-none focus:border-gold" />
+        <button onclick="verifyAdminPin()" class="w-full gold-btn py-3 rounded-xl font-bold text-sm">Unlock Dashboard</button>
+      </div>
+
+      <!-- Unlocked Admin Content -->
+      <div id="adminWorkspace" class="hidden flex-1 flex flex-col overflow-hidden">
+        <!-- Admin Navigation Tabs -->
+        <div class="flex items-center gap-2 px-5 py-3 bg-obsidian/60 border-b border-gold/15 overflow-x-auto no-scrollbar">
+          <button onclick="switchAdminTab('menuTab')" id="tabBtn-menuTab" class="admin-tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-gold text-obsidian shrink-0">🍽️ Menu &amp; Prices</button>
+          <button onclick="switchAdminTab('brandTab')" id="tabBtn-brandTab" class="admin-tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-surface text-ivory/80 hover:text-ivory shrink-0">🏨 Restaurant Bio-Data</button>
+          <button onclick="switchAdminTab('qrTab')" id="tabBtn-qrTab" class="admin-tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-surface text-ivory/80 hover:text-ivory shrink-0">📲 Table QR Generator</button>
+          <button onclick="switchAdminTab('exportTab')" id="tabBtn-exportTab" class="admin-tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-surface text-ivory/80 hover:text-ivory shrink-0">💼 Export / Sell Package</button>
+        </div>
+
+        <!-- Tab Panels Container -->
+        <div class="p-5 sm:p-6 overflow-y-auto flex-1 space-y-6">
+
+          <!-- TAB 1: MENU & PRICES CRUD -->
+          <div id="menuTab" class="admin-tab-panel space-y-6">
+            <div class="rounded-2xl bg-obsidian/80 border border-gold/25 p-4 sm:p-5">
+              <div class="flex items-center justify-between mb-4">
+                <h4 id="dishFormHeading" class="font-serif text-lg font-bold text-gold-light">+ Add New Dish / Menu Item</h4>
+                <button onclick="resetDishForm()" class="text-xs text-ivory/60 hover:text-ivory underline">Reset Form</button>
+              </div>
+
+              <input type="hidden" id="editDishId" />
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                <div>
+                  <label class="block text-xs text-ivory/75 mb-1">Dish Name *</label>
+                  <input type="text" id="dishNameInput" placeholder="e.g. Special Mutton Karahi" class="w-full px-3.5 py-2.5 rounded-xl bg-surface border border-gold/25 text-ivory text-sm focus:outline-none focus:border-gold" />
+                </div>
+
+                <div>
+                  <label class="block text-xs text-ivory/75 mb-1">Category *</label>
+                  <input type="text" id="dishCatInput" list="categorySuggestions" placeholder="e.g. Rice & Biryani" class="w-full px-3.5 py-2.5 rounded-xl bg-surface border border-gold/25 text-ivory text-sm focus:outline-none focus:border-gold" />
+                  <datalist id="categorySuggestions"></datalist>
+                </div>
+
+                <div>
+                  <label class="block text-xs text-ivory/75 mb-1">Price (<span class="currencyPreview">Rs.</span>) *</label>
+                  <input type="number" id="dishPriceInput" min="0" step="any" placeholder="e.g. 1450" class="w-full px-3.5 py-2.5 rounded-xl bg-surface border border-gold/25 text-ivory text-sm focus:outline-none focus:border-gold" />
+                </div>
+
+                <div>
+                  <label class="block text-xs text-ivory/75 mb-1">Highlight Badge (Optional)</label>
+                  <input type="text" id="dishBadgeInput" placeholder="e.g. Chef's Special / Spicy" class="w-full px-3.5 py-2.5 rounded-xl bg-surface border border-gold/25 text-ivory text-sm focus:outline-none focus:border-gold" />
+                </div>
+
+                <div class="sm:col-span-2">
+                  <label class="block text-xs text-ivory/75 mb-1">Food Photo (Paste URL OR Upload from Phone/PC)</label>
+                  <div class="flex flex-col sm:flex-row gap-2">
+                    <input type="text" id="dishImgInput" placeholder="https://... or upload photo →" class="flex-1 px-3.5 py-2.5 rounded-xl bg-surface border border-gold/25 text-ivory text-sm focus:outline-none focus:border-gold" />
+                    <label class="px-4 py-2.5 rounded-xl border border-gold/40 bg-gold/10 text-gold-light text-xs font-bold cursor-pointer hover:bg-gold/20 text-center shrink-0">
+                      📷 Upload Photo
+                      <input type="file" accept="image/*" onchange="handleDishImageUpload(event)" class="hidden" />
+                    </label>
+                  </div>
+                </div>
+
+                <div class="sm:col-span-2 lg:col-span-3">
+                  <label class="block text-xs text-ivory/75 mb-1">Description &amp; Serving Details</label>
+                  <input type="text" id="dishDescInput" placeholder="e.g. Tender mutton cooked in traditional wok with fresh tomatoes, ginger & green chilies (Serves 2)" class="w-full px-3.5 py-2.5 rounded-xl bg-surface border border-gold/25 text-ivory text-sm focus:outline-none focus:border-gold" />
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-3 mt-4 pt-3 border-t border-gold/15">
+                <label class="inline-flex items-center gap-2 text-xs text-ivory cursor-pointer">
+                  <input type="checkbox" id="dishAvailInput" checked class="w-4 h-4 accent-amber-400" />
+                  <span>Available on Menu (Visible to Customers)</span>
+                </label>
+
+                <button onclick="saveDishItem()" class="gold-btn px-6 py-2.5 rounded-xl font-bold text-sm">
+                  Save Menu Item
+                </button>
+              </div>
+            </div>
+
+            <!-- Existing Items List -->
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <h4 class="font-serif text-lg font-bold text-ivory">All Menu Items (<span id="adminDishCount">0</span>)</h4>
+                <input type="text" id="adminDishFilter" oninput="renderAdminDishes()" placeholder="Filter items..." class="px-3 py-1.5 rounded-xl bg-obsidian border border-gold/20 text-xs text-ivory focus:outline-none focus:border-gold" />
+              </div>
+              <div id="adminDishesList" class="space-y-2.5"></div>
+            </div>
+          </div>
+
+          <!-- TAB 2: RESTAURANT BIO-DATA & SETTINGS -->
+          <div id="brandTab" class="admin-tab-panel hidden space-y-5">
+            <div class="rounded-2xl bg-obsidian/80 border border-gold/25 p-5 space-y-4">
+              <h4 class="font-serif text-lg font-bold text-gold-light">Restaurant Profile &amp; Currency Settings</h4>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs text-ivory/75 mb-1">Restaurant Name</label>
+                  <input type="text" id="setBrandName" class="w-full px-3.5 py-2.5 rounded-xl bg-surface border border-gold/25 text-ivory text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs text-ivory/75 mb-1">Currency Symbol (e.g. Rs., PKR, RM, $, AED)</label>
+                  <input type="text" id="setCurrency" placeholder="Rs." class="w-full px-3.5 py-2.5 rounded-xl bg-surface border border-gold/25 text-ivory text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs text-ivory/75 mb-1">WhatsApp Order Number (with Country Code, digits only)</label>
+                  <input type="text" id="setPhone" placeholder="923001234567" class="w-full px-3.5 py-2.5 rounded-xl bg-surface border border-gold/25 text-ivory text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs text-ivory/75 mb-1">Tax / Service Charge % (0 for none)</label>
+                  <input type="number" id="setTax" min="0" max="50" step="0.5" placeholder="0" class="w-full px-3.5 py-2.5 rounded-xl bg-surface border border-gold/25 text-ivory text-sm" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-xs text-ivory/75 mb-1">Hero Tagline / Welcome Description</label>
+                  <textarea id="setTagline" rows="2" class="w-full px-3.5 py-2.5 rounded-xl bg-surface border border-gold/25 text-ivory text-sm"></textarea>
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-xs text-ivory/75 mb-1">Hero Background Banner Image URL</label>
+                  <input type="text" id="setHeroImg" class="w-full px-3.5 py-2.5 rounded-xl bg-surface border border-gold/25 text-ivory text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs text-ivory/75 mb-1">Restaurant Address</label>
+                  <input type="text" id="setAddress" class="w-full px-3.5 py-2.5 rounded-xl bg-surface border border-gold/25 text-ivory text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs text-ivory/75 mb-1">Opening Hours</label>
+                  <input type="text" id="setHours" class="w-full px-3.5 py-2.5 rounded-xl bg-surface border border-gold/25 text-ivory text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs text-ivory/75 mb-1">Change Admin PIN</label>
+                  <input type="text" id="setPin" maxlength="10" class="w-full px-3.5 py-2.5 rounded-xl bg-surface border border-gold/25 text-ivory text-sm" />
+                </div>
+              </div>
+              <div class="pt-2">
+                <button onclick="saveBrandSettings()" class="gold-btn px-6 py-3 rounded-xl font-bold text-sm">Save Restaurant Settings</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 3: TABLE QR CODE GENERATOR -->
+          <div id="qrTab" class="admin-tab-panel hidden space-y-5">
+            <div class="rounded-2xl bg-obsidian/80 border border-gold/25 p-5">
+              <h4 class="font-serif text-lg font-bold text-gold-light mb-1">Generate Printable Table QR Codes</h4>
+              <p class="text-xs text-ivory/70 mb-4">When customers scan a table's QR code with their mobile camera, your menu opens with that table number automatically selected!</p>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
+                <div class="sm:col-span-2">
+                  <label class="block text-xs text-ivory/75 mb-1">Your Hosted Website URL</label>
+                  <input type="text" id="qrBaseUrl" placeholder="https://hbrestaurant.com" class="w-full px-3.5 py-2.5 rounded-xl bg-surface border border-gold/25 text-ivory text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs text-ivory/75 mb-1">Table Number (Optional)</label>
+                  <input type="text" id="qrTableNumber" placeholder="e.g. 5" class="w-full px-3.5 py-2.5 rounded-xl bg-surface border border-gold/25 text-ivory text-sm" />
+                </div>
+              </div>
+
+              <button onclick="generateTableQR()" class="gold-btn px-6 py-2.5 rounded-xl font-bold text-sm mb-6">Generate Table QR Card</button>
+
+              <!-- Printable QR Card Preview -->
+              <div id="qrPreviewContainer" class="hidden flex-col items-center">
+                <div id="printableQrCard" class="bg-ivory text-obsidian p-6 rounded-3xl border-4 border-gold shadow-2xl max-w-xs w-full text-center">
+                  <div class="font-serif font-extrabold text-2xl tracking-wide" id="qrCardBrand">HB Restaurant</div>
+                  <div class="text-[11px] uppercase tracking-widest text-amber-800 font-bold mt-0.5">Scan for Menu &amp; Prices</div>
+                  <div id="qrCodeBox" class="my-4 p-3 bg-white rounded-2xl border border-stone-200 inline-flex items-center justify-center"></div>
+                  <div id="qrCardTableLabel" class="inline-block px-4 py-1 rounded-full bg-obsidian text-gold-light font-bold text-sm">All Tables</div>
+                  <p class="text-[11px] text-stone-600 mt-2">Open phone camera &amp; scan to view live prices</p>
+                </div>
+                <button onclick="downloadQRImage()" class="mt-4 px-5 py-2.5 rounded-xl border border-gold/40 bg-surface text-gold-light text-xs font-bold hover:border-gold">
+                  ⬇️ Download QR Image
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 4: WHITE-LABEL EXPORT & RESELL TOOLS -->
+          <div id="exportTab" class="admin-tab-panel hidden space-y-5">
+            <div class="rounded-2xl bg-obsidian/80 border border-gold/25 p-5 space-y-4">
+              <h4 class="font-serif text-lg font-bold text-gold-light">White-Label Website Export &amp; Resell Package</h4>
+              <p class="text-xs text-ivory/75 leading-relaxed">
+                Want to install this website on hosting or sell a customized copy to another restaurant? Click <strong class="text-gold-light">Export Standalone HTML</strong> below to download a complete, self-contained <code class="text-gold">.html</code> file with all your current dishes, photos, prices, and branding permanently embedded inside!
+              </p>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                <button onclick="exportStandaloneHTML()" class="gold-btn p-4 rounded-2xl font-bold text-sm text-left flex items-center justify-between">
+                  <div>
+                    <div class="text-base">🚀 Export Standalone HTML</div>
+                    <div class="text-xs font-normal opacity-80">Ready to host or sell to any client</div>
+                  </div>
+                  <span class="text-xl">→</span>
+                </button>
+
+                <button onclick="exportJSONBackup()" class="p-4 rounded-2xl border border-gold/30 bg-surface hover:border-gold text-left flex items-center justify-between transition">
+                  <div>
+                    <div class="text-sm font-bold text-ivory">💾 Download Data Backup (.json)</div>
+                    <div class="text-xs text-ivory/60">Save menu &amp; settings backup</div>
+                  </div>
+                  <span class="text-gold-light text-lg">↓</span>
+                </button>
+
+                <label class="p-4 rounded-2xl border border-gold/30 bg-surface hover:border-gold text-left flex items-center justify-between cursor-pointer transition">
+                  <div>
+                    <div class="text-sm font-bold text-ivory">📂 Import Data Backup (.json)</div>
+                    <div class="text-xs text-ivory/60">Restore menu from JSON file</div>
+                  </div>
+                  <span class="text-gold-light text-lg">↑</span>
+                  <input type="file" accept="application/json" onchange="importJSONBackup(event)" class="hidden" />
+                </label>
+
+                <button onclick="resetToDefaultStarter()" class="p-4 rounded-2xl border border-red-500/30 bg-red-950/20 hover:bg-red-950/40 text-left flex items-center justify-between transition">
+                  <div>
+                    <div class="text-sm font-bold text-red-300">♻️ Reset to HB Starter Menu</div>
+                    <div class="text-xs text-red-200/60">Restore original luxury sample items</div>
+                  </div>
+                  <span class="text-red-300 text-lg">↺</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application Logic & Embedded Initial State -->
+  <script id="appDataScript">
+    // Default Luxury Menu & Settings for HB Restaurant (ایچ بی ریسٹورنٹ)
+    const INITIAL_CONFIG = {
+      brandName: "HB Restaurant",
+      currency: "Rs.",
+      phone: "923000000000",
+      taxPercent: 0,
+      tagline: "Explore our complete royal menu with clear, upfront prices before you order. Select your favorite dishes, review your exact bill total, and order seamlessly from your table.",
+      heroImg: "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&w=1800&q=85",
+      address: "Main Boulevard, Food Street, City Center",
+      hours: "Daily: 12:00 PM – 12:00 AM",
+      pin: "1234"
+    };
+
+    const INITIAL_MENU = [
+      {
+        id: 101,
+        name: "HB Royal Chicken Dum Biryani",
+        category: "Rice & Biryani",
+        price: 650,
+        badge: "Chef's Signature",
+        image: "https://images.unsplash.com/photo-1563379091339-03246963d96c?auto=format&fit=crop&w=900&q=80",
+        desc: "Aromatic long-grain basmati rice layered with saffron-infused tender chicken, caramelized onions, and royal spices. Served with mint raita.",
+        available: true
+      },
+      {
+        id: 102,
+        name: "Special Mutton Pulao",
+        category: "Rice & Biryani",
+        price: 1150,
+        badge: "Most Ordered",
+        image: "https://images.unsplash.com/photo-1633945274405-b6c8069047b0?auto=format&fit=crop&w=900&q=80",
+        desc: "Slow-cooked mutton shank broth infused into fragrant basmati rice with whole garam masala and roasted cashews.",
+        available: true
+      },
+      {
+        id: 103,
+        name: "HB Special Mutton Karahi (Half / Full)",
+        category: "Karahi & Handi",
+        price: 1850,
+        badge: "Royal Wok",
+        image: "https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?auto=format&fit=crop&w=900&q=80",
+        desc: "Fresh tender mutton wok-seared with vine-ripened tomatoes, crushed black pepper, julienne ginger, and green chilies.",
+        available: true
+      },
+      {
+        id: 104,
+        name: "Mughlai Chicken Makhni Handi",
+        category: "Karahi & Handi",
+        price: 1350,
+        badge: "Creamy",
+        image: "https://images.unsplash.com/photo-1588166524941-3bf61a9c41db?auto=format&fit=crop&w=900&q=80",
+        desc: "Boneless chicken cubes simmered in velvety butter-cream gravy with roasted almonds and aromatic herbs.",
+        available: true
+      },
+      {
+        id: 105,
+        name: "Charcoal Chicken Malai Boti",
+        category: "BBQ & Grills",
+        price: 890,
+        badge: "Melt in Mouth",
+        image: "https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?auto=format&fit=crop&w=900&q=80",
+        desc: "Succulent boneless chicken marinated in cream, cheese, and mild white spices, grilled over glowing live charcoal.",
+        available: true
+      },
+      {
+        id: 106,
+        name: "Reshmi Beef Seekh Kabab (4 Pcs)",
+        category: "BBQ & Grills",
+        price: 780,
+        badge: "Smoky Grill",
+        image: "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=900&q=80",
+        desc: "Hand-minced spiced beef skewers chargrilled to perfection, served with tamarind chutney and fresh onion rings.",
+        available: true
+      },
+      {
+        id: 107,
+        name: "HB Gold Double Smash Burger",
+        category: "Fast Food & Platters",
+        price: 750,
+        badge: "Crispy & Juicy",
+        image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=900&q=80",
+        desc: "Double seared beef patties, melted aged cheddar, caramelized onions, smoky house sauce, and seasoned fries.",
+        available: true
+      },
+      {
+        id: 108,
+        name: "Roghni Naan & Garlic Naan Basket",
+        category: "Tandoor & Breads",
+        price: 180,
+        badge: "Fresh Tandoor",
+        image: "https://images.unsplash.com/photo-1606491956689-2ea866880c84?auto=format&fit=crop&w=900&q=80",
+        desc: "Clay-oven baked sesame butter naan brushed with pure ghee and roasted garlic.",
+        available: true
+      },
+      {
+        id: 109,
+        name: "Shahi Zafrani Kheer",
+        category: "Desserts & Sweets",
+        price: 350,
+        badge: "Sweet Finale",
+        image: "https://images.unsplash.com/photo-1551024601-bec78aea704b?auto=format&fit=crop&w=900&q=80",
+        desc: "Slow-reduced milk rice pudding garnished with Kashmiri saffron strands, pistachios, and silver leaf.",
+        available: true
+      },
+      {
+        id: 110,
+        name: "Mint Margarita & Karak Chai",
+        category: "Beverages",
+        price: 250,
+        badge: "Refreshing",
+        image: "https://images.unsplash.com/photo-1513558161293-cdeb4c8bf68f?auto=format&fit=crop&w=900&q=80",
+        desc: "Chilled garden-fresh mint lime cooler blended with crushed ice — or choose our signature cardamom Karak Chai.",
+        available: true
+      }
+    ];
+  </script>
+
+  <script>
+    const STORAGE_KEYS = {
+      config: "hb_restaurant_config_v1",
+      menu: "hb_restaurant_menu_v1",
+      cart: "hb_restaurant_cart_v1",
+      table: "hb_restaurant_table_v1"
+    };
+
+    let config = { ...INITIAL_CONFIG, ...safeJsonParse(localStorage.getItem(STORAGE_KEYS.config), {}) };
+    let menuItems = safeJsonParse(localStorage.getItem(STORAGE_KEYS.menu), null) || JSON.parse(JSON.stringify(INITIAL_MENU));
+    let cart = safeJsonParse(localStorage.getItem(STORAGE_KEYS.cart), []);
+    let selectedTable = localStorage.getItem(STORAGE_KEYS.table) || "";
+    let activeCategory = "All";
+    let currentLang = "en";
+
+    const I18N = {
+      en: {
+        orderBill: "Bill / Order",
+        heroEyebrow: "Royal Hospitality & Transparent Pricing",
+        exploreMenu: "Explore Full Menu & Prices",
+        checkBillBtn: "Check Your Bill",
+        strip1Title: "100% Upfront Menu Prices",
+        strip1Sub: "See every item's price clearly before ordering",
+        strip2Title: "Instant Live Bill Calculator",
+        strip2Sub: "Automatic itemized receipt with zero hidden charges",
+        strip3Title: "Direct Table QR Ordering",
+        strip3Sub: "Order straight from your mobile in seconds",
+        curatedMenu: "Curated Culinary Selection",
+        ourMenuHeading: "Our Royal Menu",
+        tapToAddHint: "Tap '+ Add' to calculate your live bill",
+        visitAndHours: "Location & Hours",
+        quickActions: "Quick Management",
+        reviewOrderBill: "Review Order & Bill",
+        viewBill: "View Bill",
+        yourOrderBillTitle: "Your Order & Price Breakdown",
+        verifyPricesNote: "Verify every item's price & total before placing your order",
+        subtotalLabel: "Items Subtotal",
+        grandTotalLabel: "Grand Total Payable"
+      },
+      ur: {
+        orderBill: "بل / آرڈر",
+        heroEyebrow: "شاہی مہمان نوازی اور واضح قیمتیں",
+        exploreMenu: "مکمل مینو اور قیمتیں دیکھیں",
+        checkBillBtn: "اپنا بل چیک کریں",
+        strip1Title: "آرڈر سے پہلے مکمل قیمتیں",
+        strip1Sub: "ہر ڈش کی قیمت واضح طور پر دیکھیں",
+        strip2Title: "فوری لائیو بل کیلکولیٹر",
+        strip2Sub: "بغیر کسی پوشیدہ چارجز کے مکمل حساب",
+        strip3Title: "ٹیبل کیو آر سے براہِ راست آرڈر",
+        strip3Sub: "موبائل سے سیکنڈوں میں آرڈر کریں",
+        curatedMenu: "خصوصی شاہی پکوان",
+        ourMenuHeading: "ہمارا شاہی مینو",
+        tapToAddHint: "بل دیکھنے کے لیے ڈش شامل کریں",
+        visitAndHours: "پتہ اور اوقاتِ کار",
+        quickActions: "ریسٹورنٹ کنٹرول",
+        reviewOrderBill: "آرڈر اور بل دیکھیں",
+        viewBill: "بل کھولیں",
+        yourOrderBillTitle: "آپ کا آرڈر اور مکمل بل",
+        verifyPricesNote: "آرڈر بھیجنے سے پہلے تمام اشیاء کی قیمت اور کل رقم چیک کر لیں",
+        subtotalLabel: "اشیاء کی کل قیمت",
+        grandTotalLabel: "واجب الادا کل رقم"
+      }
+    };
+
+    function safeJsonParse(str, fallback) {
+      try {
+        return str ? JSON.parse(str) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.config, JSON.stringify(config));
+        localStorage.setItem(STORAGE_KEYS.menu, JSON.stringify(menuItems));
+        localStorage.setItem(STORAGE_KEYS.cart, JSON.stringify(cart));
+        localStorage.setItem(STORAGE_KEYS.table, selectedTable);
+      } catch (err) {
+        showToast("Storage full! Try using smaller photos or image URLs.", "error");
+      }
+    }
+
+    function escapeHtml(text) {
+      return String(text ?? "").replace(/[&<>"']/g, (ch) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[ch]));
+    }
+
+    function formatPrice(amount) {
+      const num = Number(amount) || 0;
+      const formatted = Number.isInteger(num) ? num.toLocaleString() : num.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      return `${config.currency} ${formatted}`;
+    }
+
+    function showToast(message, type = "gold") {
+      const container = document.getElementById("toastContainer");
+      const toast = document.createElement("div");
+      const styles = type === "error"
+        ? "bg-red-950/95 border-red-500 text-red-100"
+        : "bg-obsidian/95 border-gold text-ivory";
+      toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-2xl text-xs sm:text-sm font-medium animate-fade ${styles}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transition = "opacity 0.3s ease";
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    function detectTableFromURL() {
+      const params = new URLSearchParams(window.location.search);
+      const tbl = params.get("table");
+      if (tbl) {
+        selectedTable = `Table ${tbl}`;
+        localStorage.setItem(STORAGE_KEYS.table, selectedTable);
+      }
+    }
+
+    function updateTableDisplay() {
+      const label = selectedTable ? selectedTable : "Tap to Set Table #";
+      document.getElementById("headerTableText").textContent = selectedTable ? selectedTable : "Table: Select";
+      document.getElementById("heroTableLabel").textContent = label;
+      const custInput = document.getElementById("custTableInput");
+      if (custInput && selectedTable && !custInput.value) {
+        custInput.value = selectedTable;
+      }
+    }
+
+    function applyBranding() {
+      document.title = `${config.brandName} | Luxury Digital Dining & QR Menu`;
+      document.getElementById("headerBrandName").textContent = config.brandName;
+      document.getElementById("heroBrandTitle").textContent = config.brandName;
+      document.getElementById("heroTagline").textContent = config.tagline;
+      document.getElementById("footerBrandName").textContent = config.brandName;
+      document.getElementById("copyrightBrand").textContent = config.brandName;
+      document.getElementById("footerAddress").textContent = config.address;
+      document.getElementById("footerHours").textContent = config.hours;
+      document.getElementById("footerPhone").textContent = config.phone ? `+${config.phone}` : "Add phone in Owner Dashboard";
+      document.getElementById("currentYear").textContent = new Date().getFullYear();
+
+      if (config.heroImg) {
+        document.getElementById("heroBg").style.backgroundImage = `url('${config.heroImg}')`;
+      }
+      document.querySelectorAll(".currencyPreview").forEach(el => el.textContent = config.currency);
+    }
+
+    function toggleLanguage() {
+      currentLang = currentLang === "en" ? "ur" : "en";
+      const dict = I18N[currentLang];
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key]) el.textContent = dict[key];
+      });
+      showToast(currentLang === "ur" ? "اردو لیبلز فعال کر دیے گئے ہیں" : "Switched to English labels");
+    }
+
+    function renderCategories() {
+      const bar = document.getElementById("categoryBar");
+      const availableItems = menuItems.filter(item => item.available);
+      const categories = ["All", ...new Set(availableItems.map(item => item.category))];
+
+      bar.innerHTML = categories.map(cat => {
+        const isActive = activeCategory === cat;
+        const cls = isActive
+          ? "gold-btn font-bold shadow-md"
+          : "bg-surface/90 text-ivory/80 border border-gold/20 hover:border-gold/50 font-medium";
+        return `<button onclick="selectCategory('${escapeHtml(cat)}')" class="px-4 py-2.5 rounded-full text-xs sm:text-sm whitespace-nowrap transition ${cls}">${escapeHtml(cat)}</button>`;
+      }).join("");
+    }
+
+    function selectCategory(cat) {
+      activeCategory = cat;
+      renderMenu();
+    }
+
+    function renderMenu() {
+      renderCategories();
+      const query = document.getElementById("searchInput").value.trim().toLowerCase();
+      const grid = document.getElementById("menuGrid");
+
+      const filtered = menuItems.filter(item => {
+        if (!item.available) return false;
+        const matchCat = activeCategory === "All" || item.category === activeCategory;
+        const matchSearch = !query ||
+          item.name.toLowerCase().includes(query) ||
+          item.category.toLowerCase().includes(query) ||
+          (item.desc && item.desc.toLowerCase().includes(query));
+        return matchCat && matchSearch;
+      });
+
+      document.getElementById("menuResultCount").textContent = `Showing ${filtered.length} ${filtered.length === 1 ? "dish" : "dishes"}`;
+
+      if (!filtered.length) {
+        grid.innerHTML = `
+          <div class="col-span-full glass-card rounded-3xl p-10 text-center">
+            <div class="text-3xl mb-2">🍽️</div>
+            <h3 class="font-serif text-xl font-bold text-ivory">No matching dishes found</h3>
+            <p class="text-ivory/60 text-sm mt-1">Try clearing your search or selecting "All" categories.</p>
+          </div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(item => {
+        const inCart = cart.find(c => c.id === item.id);
+        const qty = inCart ? inCart.qty : 0;
+
+        return `
+          <article class="glass-card rounded-3xl overflow-hidden flex flex-col justify-between transition duration-300 group">
+            <div>
+              <div class="relative h-48 sm:h-52 overflow-hidden bg-obsidian">
+                <img
+                  src="${escapeHtml(item.image)}"
+                  alt="${escapeHtml(item.name)}"
+                  onerror="this.src='https://placehold.co/600x400/1f1b17/d4af37?text=HB+Restaurant'"
+                  class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                />
+                <div class="absolute inset-0 bg-gradient-to-t from-obsidian/90 via-transparent to-black/20"></div>
+
+                ${item.badge ? `
+                  <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-obsidian/85 border border-gold/40 text-gold-light text-[11px] font-bold tracking-wide">
+                    ✦ ${escapeHtml(item.badge)}
+                  </span>` : ""}
+
+                <!-- Prominent Upfront Price Pill on Card -->
+                <div class="absolute bottom-3 right-3 px-3.5 py-1.5 rounded-xl bg-obsidian/95 border border-gold/50 text-gold-light font-extrabold text-sm sm:text-base shadow-lg">
+                  ${formatPrice(item.price)}
+                </div>
+              </div>
+
+              <div class="p-4 sm:p-5">
+                <div class="text-[11px] uppercase tracking-wider text-gold/80 font-semibold mb-1">${escapeHtml(item.category)}</div>
+                <h3 class="font-serif text-lg sm:text-xl font-bold text-ivory leading-snug mb-2">${escapeHtml(item.name)}</h3>
+                <p class="text-ivory/65 text-xs sm:text-sm leading-relaxed line-clamp-3">${escapeHtml(item.desc || "")}</p>
+              </div>
+            </div>
+
+            <div class="px-4 sm:px-5 pb-4 sm:pb-5 pt-2 flex items-center justify-between gap-2 border-t border-gold/10">
+              <div>
+                <span class="text-[10px] uppercase tracking-wider text-ivory/50 block">Item Price</span>
+                <span class="font-bold text-gold-light text-base">${formatPrice(item.price)}</span>
+              </div>
+
+              ${qty === 0 ? `
+                <button onclick="addToCart(${item.id})" class="gold-btn px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow">
+                  <span>+ Add</span>
+                </button>
+              ` : `
+                <div class="flex items-center gap-2 bg-obsidian border border-gold/40 rounded-xl p-1">
+                  <button onclick="updateCartQty(${item.id}, -1)" class="w-8 h-8 rounded-lg bg-surface text-ivory font-bold hover:bg-gold hover:text-obsidian transition">−</button>
+                  <span class="w-6 text-center font-extrabold text-sm text-gold-light">${qty}</span>
+                  <button onclick="updateCartQty(${item.id}, 1)" class="w-8 h-8 rounded-lg bg-surface text-ivory font-bold hover:bg-gold hover:text-obsidian transition">+</button>
+                </div>
+              `}
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function addToCart(id) {
+      const dish = menuItems.find(m => m.id === id);
+      if (!dish) return;
+      const existing = cart.find(c => c.id === id);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ id, qty: 1 });
+      }
+      saveState();
+      renderMenu();
+      updateCartSummaryUI();
+      showToast(`Added ${dish.name} (${formatPrice(dish.price)})`);
+    }
+
+    function updateCartQty(id, delta) {
+      const idx = cart.findIndex(c => c.id === id);
+      if (idx === -1) return;
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) {
+        cart.splice(idx, 1);
+      }
+      saveState();
+      renderMenu();
+      updateCartSummaryUI();
+      if (!document.getElementById("cartModal").classList.contains("hidden")) {
+        renderCartModalContents();
+      }
+    }
+
+    function clearCart() {
+      cart = [];
+      saveState();
+      renderMenu();
+      updateCartSummaryUI();
+      renderCartModalContents();
+      showToast("Order list cleared.");
+    }
+
+    function calculateBill() {
+      let subtotal = 0;
+      let count = 0;
+      const lines = [];
+
+      cart.forEach(entry => {
+        const dish = menuItems.find(m => m.id === entry.id);
+        if (!dish) return;
+        const lineTotal = dish.price * entry.qty;
+        subtotal += lineTotal;
+        count += entry.qty;
+        lines.push({
+          ...dish,
+          qty: entry.qty,
+          lineTotal
+        });
+      });
+
+      const taxRate = Number(config.taxPercent) || 0;
+      const taxAmount = (subtotal * taxRate) / 100;
+      const grandTotal = subtotal + taxAmount;
+
+      return { lines, count, subtotal, taxRate, taxAmount, grandTotal };
+    }
+
+    function updateCartSummaryUI() {
+      const { count, grandTotal } = calculateBill();
+      document.getElementById("headerCartCount").textContent = count;
+      document.getElementById("heroBillPreview").textContent = formatPrice(grandTotal);
+
+      const floatBar = document.getElementById("floatingBillBar");
+      if (count > 0) {
+        floatBar.classList.remove("hidden");
+        document.getElementById("floatCount").textContent = count;
+        document.getElementById("floatTotal").textContent = formatPrice(grandTotal);
+      } else {
+        floatBar.classList.add("hidden");
+      }
+    }
+
+    function openCartModal() {
+      renderCartModalContents();
+      if (selectedTable && !document.getElementById("custTableInput").value) {
+        document.getElementById("custTableInput").value = selectedTable;
+      }
+      openModal("cartModal");
+    }
+
+    function renderCartModalContents() {
+      const { lines, subtotal, taxRate, taxAmount, grandTotal } = calculateBill();
+      const listEl = document.getElementById("cartItemsList");
+      const summaryBox = document.getElementById("billSummaryBox");
+      const formBox = document.getElementById("customerOrderForm");
+      const footerBox = document.getElementById("cartModalFooter");
+
+      if (!lines.length) {
+        listEl.innerHTML = `
+          <div class="text-center py-10">
+            <div class="text-4xl mb-3">🧾</div>
+            <h4 class="font-serif text-xl font-bold text-ivory">Your Bill is Empty</h4>
+            <p class="text-ivory/60 text-sm mt-1 mb-5">Select dishes from the menu to inspect their exact prices and total bill before ordering.</p>
+            <button onclick="closeModal('cartModal')" class="gold-btn px-6 py-2.5 rounded-xl font-bold text-sm">Browse Menu</button>
+          </div>`;
+        summaryBox.classList.add("hidden");
+        formBox.classList.add("hidden");
+        footerBox.classList.add("hidden");
+        return;
+      }
+
+      summaryBox.classList.remove("hidden");
+      formBox.classList.remove("hidden");
+      footerBox.classList.remove("hidden");
+
+      listEl.innerHTML = lines.map(item => `
+        <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-surface/90 border border-gold/15">
+          <div class="min-w-0 flex-1">
+            <div class="font-serif font-bold text-ivory text-sm sm:text-base truncate">${escapeHtml(item.name)}</div>
+            <div class="text-xs text-ivory/65 mt-0.5">
+              Unit Price: <span class="text-gold-light font-semibold">${formatPrice(item.price)}</span> × ${item.qty}
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 bg-obsidian border border-gold/25 rounded-xl p-1 shrink-0">
+            <button onclick="updateCartQty(${item.id}, -1)" class="w-7 h-7 rounded-lg bg-surface text-ivory font-bold hover:bg-gold hover:text-obsidian">−</button>
+            <span class="w-5 text-center text-xs font-extrabold text-gold-light">${item.qty}</span>
+            <button onclick="updateCartQty(${item.id}, 1)" class="w-7 h-7 rounded-lg bg-surface text-ivory font-bold hover:bg-gold hover:text-obsidian">+</button>
+          </div>
+
+          <div class="text-right font-extrabold text-gold-light text-sm sm:text-base shrink-0 min-w-[78px]">
+            ${formatPrice(item.lineTotal)}
+          </div>
+        </div>
+      `).join("");
+
+      document.getElementById("billSubtotal").textContent = formatPrice(subtotal);
+      const taxRow = document.getElementById("taxRow");
+      if (taxRate > 0) {
+        taxRow.classList.remove("hidden");
+        document.getElementById("billTaxPercent").textContent = taxRate;
+        document.getElementById("billTaxAmount").textContent = formatPrice(taxAmount);
+      } else {
+        taxRow.classList.add("hidden");
+      }
+      document.getElementById("billGrandTotal").textContent = formatPrice(grandTotal);
+    }
+
+    function showDigitalReceipt() {
+      const { lines, subtotal, taxRate, taxAmount, grandTotal } = calculateBill();
+      if (!lines.length) return;
+
+      const custName = document.getElementById("custNameInput").value.trim() || "Walk-in Guest";
+      const tableVal = document.getElementById("custTableInput").value.trim() || selectedTable || "Table / Counter";
+
+      document.getElementById("slipBrand").textContent = config.brandName;
+      document.getElementById("slipAddress").textContent = config.address;
+      document.getElementById("slipTableBadge").textContent = tableVal;
+      document.getElementById("slipCustomer").textContent = `Guest: ${custName}`;
+      document.getElementById("slipDate").textContent = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+      document.getElementById("slipItems").innerHTML = lines.map(item => `
+        <div class="flex justify-between gap-2">
+          <span>${item.qty} × ${escapeHtml(item.name)} <small class="text-stone-500">(@ ${formatPrice(item.price)})</small></span>
+          <span class="font-bold shrink-0">${formatPrice(item.lineTotal)}</span>
+        </div>
+      `).join("");
+
+      document.getElementById("slipSub").textContent = formatPrice(subtotal);
+      const taxLine = document.getElementById("slipTaxLine");
+      if (taxRate > 0) {
+        taxLine.classList.remove("hidden");
+        document.getElementById("slipTax").textContent = formatPrice(taxAmount);
+      } else {
+        taxLine.classList.add("hidden");
+      }
+      document.getElementById("slipTotal").textContent = formatPrice(grandTotal);
+
+      openModal("receiptModal");
+    }
+
+    function submitOrderWhatsApp() {
+      const { lines, subtotal, taxRate, taxAmount, grandTotal } = calculateBill();
+      if (!lines.length) {
+        showToast("Please add at least one item first.", "error");
+        return;
+      }
+
+      const cleanPhone = String(config.phone || "").replace(/\D/g, "");
+      if (!cleanPhone) {
+        showToast("Owner WhatsApp number is not configured yet in Settings.", "error");
+        return;
+      }
+
+      const custName = document.getElementById("custNameInput").value.trim() || "Guest";
+      const tableVal = document.getElementById("custTableInput").value.trim() || selectedTable || "Not Specified";
+      const notes = document.getElementById("custNoteInput").value.trim();
+
+      const itemLines = lines.map((l, idx) =>
+        `${idx + 1}. *${l.name}*\n   ${l.qty} x ${formatPrice(l.price)} = *${formatPrice(l.lineTotal)}*`
+      ).join("\n");
+
+      let receiptText = `*${config.brandName.toUpperCase()} — NEW TABLE ORDER*\n`;
+      receiptText += `━━━━━━━━━━━━━━━━━━━━\n`;
+      receiptText += `👤 *Customer:* ${custName}\n`;
+      receiptText += `🪑 *Table / Type:* ${tableVal}\n`;
+      receiptText += `━━━━━━━━━━━━━━━━━━━━\n\n`;
+      receiptText += `${itemLines}\n\n`;
+      receiptText += `━━━━━━━━━━━━━━━━━━━━\n`;
+      receiptText += `Subtotal: ${formatPrice(subtotal)}\n`;
+      if (taxRate > 0) {
+        receiptText += `Tax (${taxRate}%): ${formatPrice(taxAmount)}\n`;
+      }
+      receiptText += `💰 *GRAND TOTAL: ${formatPrice(grandTotal)}*\n`;
+      if (notes) {
+        receiptText += `📝 *Notes:* ${notes}\n`;
+      }
+      receiptText += `\n_Sent via ${config.brandName} QR Digital Menu_`;
+
+      const waUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(receiptText)}`;
+      window.open(waUrl, "_blank");
+    }
+
+    // Table Selection Modal
+    function openTableModal() {
+      const container = document.getElementById("quickTableButtons");
+      const tables = ["Table 1", "Table 2", "Table 3", "Table 4", "Table 5", "Table 6", "Table 7", "Table 8", "VIP 1", "VIP 2", "Family Hall", "Takeaway"];
+      container.innerHTML = tables.map(t => `
+        <button onclick="setTableChoice('${t}')" class="py-2.5 px-2 rounded-xl border border-gold/25 bg-surface hover:border-gold hover:bg-gold hover:text-obsidian text-xs font-bold transition">
+          ${t}
+        </button>
+      `).join("");
+      openModal("tableModal");
+    }
+
+    function setTableChoice(val) {
+      selectedTable = val;
+      localStorage.setItem(STORAGE_KEYS.table, selectedTable);
+      updateTableDisplay();
+      closeModal("tableModal");
+      showToast(`Selected: ${val}`);
+    }
+
+    function saveCustomTable() {
+      const val = document.getElementById("customTableInput").value.trim();
+      if (!val) return;
+      setTableChoice(val);
+    }
+
+    // Modal Helpers
+    function openModal(id) {
+      const el = document.getElementById(id);
+      el.classList.remove("hidden");
+      el.classList.add("flex");
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      el.classList.add("hidden");
+      el.classList.remove("flex");
+    }
+
+    // ==================== OWNER / ADMIN STUDIO ====================
+    function openAdminModal() {
+      document.getElementById("adminPinInput").value = "";
+      document.getElementById("adminPinScreen").classList.remove("hidden");
+      document.getElementById("adminWorkspace").classList.add("hidden");
+      openModal("adminModal");
+    }
+
+    function verifyAdminPin() {
+      const entered = document.getElementById("adminPinInput").value.trim();
+      if (entered !== String(config.pin)) {
+        showToast("Incorrect Owner PIN! (Default is 1234)", "error");
+        return;
+      }
+      document.getElementById("adminPinScreen").classList.add("hidden");
+      document.getElementById("adminWorkspace").classList.remove("hidden");
+      loadAdminFields();
+      renderAdminDishes();
+    }
+
+    function switchAdminTab(tabId) {
+      document.querySelectorAll(".admin-tab-panel").forEach(p => p.classList.add("hidden"));
+      document.getElementById(tabId).classList.remove("hidden");
+
+      document.querySelectorAll(".admin-tab-btn").forEach(btn => {
+        btn.classList.remove("bg-gold", "text-obsidian", "font-bold");
+        btn.classList.add("bg-surface", "text-ivory/80", "font-semibold");
+      });
+      const activeBtn = document.getElementById(`tabBtn-${tabId}`);
+      activeBtn.classList.remove("bg-surface", "text-ivory/80", "font-semibold");
+      activeBtn.classList.add("bg-gold", "text-obsidian", "font-bold");
+    }
+
+    function loadAdminFields() {
+      document.getElementById("setBrandName").value = config.brandName;
+      document.getElementById("setCurrency").value = config.currency;
+      document.getElementById("setPhone").value = config.phone;
+      document.getElementById("setTax").value = config.taxPercent;
+      document.getElementById("setTagline").value = config.tagline;
+      document.getElementById("setHeroImg").value = config.heroImg;
+      document.getElementById("setAddress").value = config.address;
+      document.getElementById("setHours").value = config.hours;
+      document.getElementById("setPin").value = config.pin;
+
+      // Populate category datalist
+      const cats = [...new Set(menuItems.map(m => m.category))];
+      document.getElementById("categorySuggestions").innerHTML = cats.map(c => `<option value="${escapeHtml(c)}">`).join("");
+
+      // Pre-fill QR URL
+      const currentUrl = window.location.href.split("?")[0];
+      if (!currentUrl.startsWith("file:")) {
+        document.getElementById("qrBaseUrl").value = currentUrl;
+      }
+    }
+
+    function saveBrandSettings() {
+      config.brandName = document.getElementById("setBrandName").value.trim() || "HB Restaurant";
+      config.currency = document.getElementById("setCurrency").value.trim() || "Rs.";
+      config.phone = document.getElementById("setPhone").value.replace(/\D/g, "");
+      config.taxPercent = Number(document.getElementById("setTax").value) || 0;
+      config.tagline = document.getElementById("setTagline").value.trim();
+      config.heroImg = document.getElementById("setHeroImg").value.trim() || INITIAL_CONFIG.heroImg;
+      config.address = document.getElementById("setAddress").value.trim();
+      config.hours = document.getElementById("setHours").value.trim();
+      const newPin = document.getElementById("setPin").value.trim();
+      if (newPin) config.pin = newPin;
+
+      saveState();
+      applyBranding();
+      renderMenu();
+      updateCartSummaryUI();
+      showToast("Restaurant settings updated!");
+    }
+
+    // Compress & convert uploaded local food photo so it works offline & exports cleanly
+    function handleDishImageUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const img = new Image();
+        img.onload = function () {
+          const canvas = document.createElement("canvas");
+          const maxWidth = 720;
+          const scale = Math.min(1, maxWidth / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const compressedDataUrl = canvas.toDataURL("image/jpeg", 0.78);
+          document.getElementById("dishImgInput").value = compressedDataUrl;
+          showToast("Photo attached & optimized!");
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveDishItem() {
+      const editId = Number(document.getElementById("editDishId").value);
+      const name = document.getElementById("dishNameInput").value.trim();
+      const category = document.getElementById("dishCatInput").value.trim() || "Specials";
+      const price = Number(document.getElementById("dishPriceInput").value);
+      const badge = document.getElementById("dishBadgeInput").value.trim();
+      const image = document.getElementById("dishImgInput").value.trim() || "https://placehold.co/600x400/1f1b17/d4af37?text=HB+Special";
+      const desc = document.getElementById("dishDescInput").value.trim();
+      const available = document.getElementById("dishAvailInput").checked;
+
+      if (!name || !Number.isFinite(price) || price < 0) {
+        showToast("Please enter a valid dish name and price.", "error");
+        return;
+      }
+
+      if (editId) {
+        menuItems = menuItems.map(item =>
+          item.id === editId ? { ...item, name, category, price, badge, image, desc, available } : item
+        );
+        showToast(`Updated "${name}"`);
+      } else {
+        menuItems.unshift({
+          id: Date.now(),
+          name,
+          category,
+          price,
+          badge,
+          image,
+          desc,
+          available
+        });
+        showToast(`Added "${name}" to menu!`);
+      }
+
+      saveState();
+      resetDishForm();
+      loadAdminFields();
+      renderMenu();
+      renderAdminDishes();
+      updateCartSummaryUI();
+    }
+
+    function editDishItem(id) {
+      const item = menuItems.find(m => m.id === id);
+      if (!item) return;
+      document.getElementById("editDishId").value = item.id;
+      document.getElementById("dishNameInput").value = item.name;
+      document.getElementById("dishCatInput").value = item.category;
+      document.getElementById("dishPriceInput").value = item.price;
+      document.getElementById("dishBadgeInput").value = item.badge || "";
+      document.getElementById("dishImgInput").value = item.image;
+      document.getElementById("dishDescInput").value = item.desc || "";
+      document.getElementById("dishAvailInput").checked = item.available;
+      document.getElementById("dishFormHeading").textContent = `✏️ Editing: ${item.name}`;
+      document.getElementById("dishNameInput").scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    function toggleDishAvailability(id) {
+      const item = menuItems.find(m => m.id === id);
+      if (!item) return;
+      item.available = !item.available;
+      saveState();
+      renderMenu();
+      renderAdminDishes();
+    }
+
+    function deleteDishItem(id) {
+      menuItems = menuItems.filter(m => m.id !== id);
+      cart = cart.filter(c => c.id !== id);
+      saveState();
+      renderMenu();
+      renderAdminDishes();
+      updateCartSummaryUI();
+      showToast("Dish removed from menu.");
+    }
+
+    function resetDishForm() {
+      document.getElementById("editDishId").value = "";
+      document.getElementById("dishNameInput").value = "";
+      document.getElementById("dishCatInput").value = "";
+      document.getElementById("dishPriceInput").value = "";
+      document.getElementById("dishBadgeInput").value = "";
+      document.getElementById("dishImgInput").value = "";
+      document.getElementById("dishDescInput").value = "";
+      document.getElementById("dishAvailInput").checked = true;
+      document.getElementById("dishFormHeading").textContent = "+ Add New Dish / Menu Item";
+    }
+
+    function renderAdminDishes() {
+      const filter = document.getElementById("adminDishFilter").value.trim().toLowerCase();
+      const list = menuItems.filter(m =>
+        !filter || m.name.toLowerCase().includes(filter) || m.category.toLowerCase().includes(filter)
+      );
+      document.getElementById("adminDishCount").textContent = menuItems.length;
+
+      document.getElementById("adminDishesList").innerHTML = list.map(item => `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-2xl bg-obsidian/80 border border-gold/15">
+          <div class="flex items-center gap-3 min-w-0">
+            <img src="${escapeHtml(item.image)}" onerror="this.src='https://placehold.co/100x100/1f1b17/d4af37?text=HB'" class="w-12 h-12 rounded-xl object-cover shrink-0 border border-gold/20" />
+            <div class="min-w-0">
+              <div class="font-bold text-ivory text-sm truncate">${escapeHtml(item.name)}</div>
+              <div class="text-xs text-ivory/60">
+                ${escapeHtml(item.category)} • <span class="text-gold-light font-bold">${formatPrice(item.price)}</span> •
+                <span class="${item.available ? "text-emerald-400" : "text-red-400"}">${item.available ? "Visible" : "Hidden"}</span>
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button onclick="editDishItem(${item.id})" class="px-3 py-1.5 rounded-lg bg-surface border border-gold/30 text-gold-light text-xs font-semibold hover:border-gold">Edit</button>
+            <button onclick="toggleDishAvailability(${item.id})" class="px-3 py-1.5 rounded-lg bg-surface border border-ivory/20 text-ivory/80 text-xs font-semibold hover:border-ivory">${item.available ? "Hide" : "Show"}</button>
+            <button onclick="deleteDishItem(${item.id})" class="px-3 py-1.5 rounded-lg bg-red-950/60 border border-red-500/30 text-red-300 text-xs font-semibold hover:bg-red-900/60">Delete</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // Table QR Code Generator
+    function generateTableQR() {
+      let baseUrl = document.getElementById("qrBaseUrl").value.trim();
+      if (!baseUrl) {
+        baseUrl = window.location.href.split("?")[0];
+      }
+      const tableNum = document.getElementById("qrTableNumber").value.trim();
+      const finalUrl = tableNum ? `${baseUrl}?table=${encodeURIComponent(tableNum)}` : baseUrl;
+
+      const qrBox = document.getElementById("qrCodeBox");
+      qrBox.innerHTML = "";
+      new QRCode(qrBox, {
+        text: finalUrl,
+        width: 190,
+        height: 190,
+        colorDark: "#0f0d0b",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.H
+      });
+
+      document.getElementById("qrCardBrand").textContent = config.brandName;
+      document.getElementById("qrCardTableLabel").textContent = tableNum ? `Table #${tableNum}` : "Main Menu QR";
+      document.getElementById("qrPreviewContainer").classList.remove("hidden");
+      document.getElementById("qrPreviewContainer").classList.add("flex");
+      showToast("QR Code generated!");
+    }
+
+    function downloadQRImage() {
+      const canvas = document.querySelector("#qrCodeBox canvas");
+      if (!canvas) return;
+      const link = document.createElement("a");
+      const tbl = document.getElementById("qrTableNumber").value.trim();
+      link.download = `${config.brandName.toLowerCase().replace(/\s+/g, "-")}${tbl ? `-table-${tbl}` : ""}-qr.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    }
+
+    // Export Standalone Sellable HTML File with Owner's Customizations Embedded
+    function exportStandaloneHTML() {
+      const cloneDoc = document.documentElement.cloneNode(true);
+
+      // Close modals in exported snapshot
+      ["tableModal", "cartModal", "receiptModal", "adminModal"].forEach(id => {
+        const m = cloneDoc.querySelector(`#${id}`);
+        if (m) {
+          m.classList.add("hidden");
+          m.classList.remove("flex");
+        }
+      });
+
+      // Replace INITIAL_CONFIG & INITIAL_MENU inside #appDataScript with current customized state
+      const dataScript = cloneDoc.querySelector("#appDataScript");
+      if (dataScript) {
+        dataScript.textContent = `
+    const INITIAL_CONFIG = ${JSON.stringify(config, null, 2)};
+    const INITIAL_MENU = ${JSON.stringify(menuItems, null, 2)};
+        `;
+      }
+
+      const fullHtml = "<!DOCTYPE html>\n" + cloneDoc.outerHTML;
+      const blob = new Blob([fullHtml], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${config.brandName.toLowerCase().replace(/\s+/g, "_")}_qr_menu.html`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Standalone website HTML exported! Ready to host or sell.");
+    }
+
+    function exportJSONBackup() {
+      const payload = { config, menuItems };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${config.brandName.toLowerCase().replace(/\s+/g, "_")}_backup.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importJSONBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed.config || !Array.isArray(parsed.menuItems)) throw new Error("Invalid format");
+          config = { ...INITIAL_CONFIG, ...parsed.config };
+          menuItems = parsed.menuItems;
+          saveState();
+          applyBranding();
+          loadAdminFields();
+          renderMenu();
+          renderAdminDishes();
+          updateCartSummaryUI();
+          showToast("Backup restored successfully!");
+        } catch (err) {
+          showToast("Invalid backup JSON file.", "error");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetToDefaultStarter() {
+      config = { ...INITIAL_CONFIG };
+      menuItems = JSON.parse(JSON.stringify(INITIAL_MENU));
+      cart = [];
+      saveState();
+      applyBranding();
+      loadAdminFields();
+      renderMenu();
+      renderAdminDishes();
+      updateCartSummaryUI();
+      showToast("Restored HB Restaurant default menu.");
+    }
+
+    // Boot Application
+    window.addEventListener("DOMContentLoaded", () => {
+      detectTableFromURL();
+      applyBranding();
+      updateTableDisplay();
+      renderMenu();
+      updateCartSummaryUI();
+    });
+  </script>
+</body>
+</html>
